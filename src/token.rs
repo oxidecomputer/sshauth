@@ -82,7 +82,7 @@ impl TokenSigningBlobV1 {
         let mut digest = Sha256::new();
         digest.update(crate::MAGIC_SUPER_PREFIX);
         digest.update(magic_prefix);
-        postcard::to_io(self, &mut digest).unwrap();
+        digest.update(postcard::to_allocvec(self).unwrap());
         digest.update(crate::MAGIC_SUPER_SUFFIX);
 
         /*

@@ -308,7 +308,7 @@ mod test {
 
         if let Some(pk) = keys
             .iter()
-            .find(|key| AsRef::<str>::as_ref(key.comment()).starts_with("PIV_slot_9A"))
+            .find(|key| key.comment().as_bytes().starts_with(b"PIV_slot_9A"))
         {
             println!(
                 "fp = {}",
@@ -326,7 +326,7 @@ mod test {
 
         let pk = if let Some(pk) = keys
             .iter()
-            .find(|key| AsRef::<str>::as_ref(key.comment()).starts_with("PIV_slot_9A"))
+            .find(|key| key.comment().as_bytes().starts_with(b"PIV_slot_9A"))
         {
             println!(
                 "fp = {}",

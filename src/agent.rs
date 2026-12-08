@@ -4,7 +4,6 @@
 
 use anyhow::{bail, Result};
 use bytes::{Buf, BufMut, BytesMut};
-use ssh_encoding::{Decode, Decoder};
 use ssh_key::{PublicKey, Signature};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -220,9 +219,8 @@ impl PartialMessage {
                             );
                         }
 
-                        let mut decoder =
-                            Decoder::from_bytes(self.buf.get(0..len).unwrap())?;
-                        let sig = Signature::decode(&mut decoder)?;
+                        let sig =
+                            Signature::try_from(self.buf.get(0..len).unwrap())?;
                         self.buf.advance(len);
 
                         self.state =

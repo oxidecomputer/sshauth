@@ -20,7 +20,6 @@ p256 = "0.14"
 postcard = { version = "1", features = ["use-std"] }
 serde = { version = "1", features = ["derive"] }
 sha2 = "0.11.3"
-ssh-encoding = "0.4"
 ssh-key = { version = "0.7.0", features = ["p256", "ed25519"] }
 tokio = { version = "1", features = ["io-util", "net"] }
 

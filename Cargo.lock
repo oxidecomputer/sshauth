@@ -887,7 +887,6 @@ dependencies = [
  "postcard",
  "serde",
  "sha2",
- "ssh-encoding",
  "ssh-key",
  "tokio",
 ]

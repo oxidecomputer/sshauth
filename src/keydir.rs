@@ -51,7 +51,8 @@ impl KeyDirectory {
                             || (t[0] != "ecdsa-sha2-nistp256"
                                 && t[0] != "ssh-ed25519"
                                 && t[0] != "sk-ssh-ed25519@openssh.com"
-                                && t[0] != "sk-ecdsa-sha2-nistp256@openssh.com")
+                                && t[0] != "sk-ecdsa-sha2-nistp256@openssh.com"
+                                && t[0] != "ssh-mldsa44-ed25519")
                         {
                             bail!("line {n}: invalid key format");
                         }

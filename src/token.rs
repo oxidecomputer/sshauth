@@ -291,6 +291,7 @@ pub enum TokenSignatureAlgorithm {
     Ed25519,
     SkEd25519,
     SkEcdsaSha2NistP256,
+    MlDsa44Ed25519,
 }
 
 impl TryFrom<Signature> for TokenSignature {
@@ -314,6 +315,10 @@ impl TryFrom<Signature> for TokenSignature {
             }),
             ssh_key::Algorithm::SkEcdsaSha2NistP256 => Ok(TokenSignature {
                 algorithm: TokenSignatureAlgorithm::SkEcdsaSha2NistP256,
+                data: s.as_bytes().to_vec(),
+            }),
+            ssh_key::Algorithm::MlDsa44Ed25519 => Ok(TokenSignature {
+                algorithm: TokenSignatureAlgorithm::MlDsa44Ed25519,
                 data: s.as_bytes().to_vec(),
             }),
             other => bail!("unsupported signature algorithm: {other}"),
@@ -340,6 +345,10 @@ impl TryFrom<&TokenSignature> for Signature {
             }
             TokenSignatureAlgorithm::SkEcdsaSha2NistP256 => Signature::new(
                 ssh_key::Algorithm::SkEcdsaSha2NistP256,
+                ts.data.clone(),
+            )?,
+            TokenSignatureAlgorithm::MlDsa44Ed25519 => Signature::new(
+                ssh_key::Algorithm::MlDsa44Ed25519,
                 ts.data.clone(),
             )?,
         })

@@ -156,6 +156,24 @@ mod test {
         .collect::<Result<Vec<_>>>()
     }
 
+    fn load_keys_mldsa44_ed25519() -> Result<Vec<TestKey>> {
+        [
+            (
+                "mldsa44-ed25519-test-1",
+                include_str!("../testdata/keys/mldsa44-ed25519/test-1"),
+                include_str!("../testdata/keys/mldsa44-ed25519/test-1.pub"),
+            ),
+            (
+                "mldsa44-ed25519-test-2",
+                include_str!("../testdata/keys/mldsa44-ed25519/test-2"),
+                include_str!("../testdata/keys/mldsa44-ed25519/test-2.pub"),
+            ),
+        ]
+        .into_iter()
+        .map(load_key)
+        .collect::<Result<Vec<_>>>()
+    }
+
     #[tokio::test]
     async fn file_signing() -> Result<()> {
         println!();
@@ -163,6 +181,7 @@ mod test {
         let inputs = load_keys_ecdsa256()?
             .into_iter()
             .chain(load_keys_ed25519()?.into_iter())
+            .chain(load_keys_mldsa44_ed25519()?.into_iter())
             .collect::<Vec<_>>();
         for (itk, tk) in inputs.iter().enumerate() {
             let ts = TokenSigner::using_private_key(tk.privkey.clone())?

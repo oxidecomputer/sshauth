@@ -83,7 +83,8 @@ impl TokenSigner {
     ) -> Result<TokenSignerBuilder> {
         match privkey.algorithm() {
             Algorithm::Ecdsa { curve: EcdsaCurve::NistP256 }
-            | Algorithm::Ed25519 => (),
+            | Algorithm::Ed25519
+            | Algorithm::MlDsa44Ed25519 => (),
             Algorithm::SkEd25519 | Algorithm::SkEcdsaSha2NistP256 => {
                 bail!(
                     "key algorithm {} requires a hardware token \
@@ -296,7 +297,8 @@ impl TokenBuilder<'_> {
             TokenSignerMechanism::Key { privkey } => {
                 match privkey.algorithm() {
                     Algorithm::Ecdsa { curve: EcdsaCurve::NistP256 }
-                    | Algorithm::Ed25519 => {
+                    | Algorithm::Ed25519
+                    | Algorithm::MlDsa44Ed25519 => {
                         privkey.key_data().try_sign(&blob)?
                     }
                     _ => {

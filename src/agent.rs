@@ -154,16 +154,17 @@ impl PartialMessage {
 
                             /*
                              * Read the key blob itself, and parse it as a
-                             * public key:
+                             * public key. Skip keys that ssh-key cannot
+                             * parse, we can't use them anyway.
                              */
                             if self.buf.remaining() < keybloblen {
                                 self.state = State::Error;
                                 bail!("identities answer too short 3");
                             }
-                            let mut key = ssh_key::PublicKey::from_bytes(
+                            let key = ssh_key::PublicKey::from_bytes(
                                 self.buf.get(0..keybloblen).unwrap(),
                             )
-                            .unwrap();
+                            .ok();
                             self.buf.advance(keybloblen);
 
                             /*
@@ -193,8 +194,10 @@ impl PartialMessage {
                                  * Apply the comment to the key data we already
                                  * parsed, and add it to the response list.
                                  */
-                                key.set_comment(s);
-                                keys.push(key);
+                                if let Some(mut key) = key {
+                                    key.set_comment(s);
+                                    keys.push(key);
+                                }
                             } else {
                                 self.state = State::Error;
                                 bail!("comment string format wrong");
@@ -295,6 +298,52 @@ pub async fn sign(
 #[cfg(test)]
 mod test {
     use super::*;
+
+    fn put_string(buf: &mut BytesMut, s: &[u8]) {
+        buf.put_u32(s.len().try_into().unwrap());
+        buf.put_slice(s);
+    }
+
+    #[test]
+    fn identities_answer_skips_unsupported_keys() {
+        let known = PublicKey::from_openssh(include_str!(
+            "../testdata/keys/ed25519/test-1.pub"
+        ))
+        .unwrap();
+
+        /*
+         * ssh-key fails with a different error for each of these: the first
+         * has no "@" in the name, the second has two strings of key data.
+         */
+        for name in ["unknown", "unknown@example.com"] {
+            let mut unsupported = BytesMut::new();
+            put_string(&mut unsupported, name.as_bytes());
+            put_string(&mut unsupported, &[0; 32]);
+            put_string(&mut unsupported, &[0; 32]);
+
+            let mut body = BytesMut::new();
+            body.put_u8(SSH_AGENT_IDENTITIES_ANSWER);
+            body.put_u32(2);
+            put_string(&mut body, &unsupported);
+            put_string(&mut body, b"unsupported");
+            put_string(&mut body, &known.to_bytes().unwrap());
+            put_string(&mut body, b"known");
+
+            let mut msg = BytesMut::new();
+            put_string(&mut msg, &body);
+
+            let mut par = PartialMessage::new();
+            for b in msg {
+                par.add(b).expect(name);
+            }
+            let Some(AgentMessage::IdentitiesAnswer(keys)) = par.take() else {
+                panic!("{name}: no identities answer");
+            };
+            assert_eq!(keys.len(), 1, "{name}");
+            assert_eq!(keys[0].key_data(), known.key_data());
+            assert_eq!(keys[0].comment().as_bytes(), b"known");
+        }
+    }
 
     #[tokio::test]
     async fn listing_keys() {
